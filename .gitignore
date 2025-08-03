@@ -1,0 +1,36 @@
+# CMake build directories
+/build/
+cmake-build-debug/
+cmake-build-release/
+CMakeFiles/
+CMakeCache.txt
+Makefile
+compile_commands.json
+Chess_GUI.exe
+*.o
+*.obj
+*.a
+*.log
+
+# VSCode and CLion
+.vscode/
+.idea/
+
+# Raylib-generated files (if any)
+*.dll
+*.lib
+*.exe
+
+# Temporary files
+*.tmp
+*.bak
+
+# Windows-specific
+Thumbs.db
+Desktop.ini
+
+# MacOS-specific (in case of cross-platform dev)
+.DS_Store
+
+# Assets (if they are too large or generated separately)
+assets/
