@@ -11,8 +11,13 @@ private:
     char currentPlayer;
     int moveCount;
 
+    // Pawn promotion state
+    bool promotionPending;
+    int promotionX, promotionY;
+
     void initializeBoard();
     void switchPlayer();
+    void handlePromotion();
 
 public:
     Game();

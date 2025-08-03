@@ -5,16 +5,14 @@
 #define TILE_SIZE 100
 #define BOARD_SIZE 8
 
-Color lightSquare = {240, 217, 181, 255};
-Color darkSquare  = {181, 136, 99, 255};
-Color lightBlue   = {173, 216, 230, 255};
-Color darkBlue    = {0, 0, 139, 255};
-Color lightRed    = {255, 182, 193, 255};
-Color darkRed     = {139, 0, 0, 255};
+Color lightSquare = {220, 220, 220, 255};  // Off-white
+Color darkSquare  = {60, 70, 90, 255};     // Deep navy-gray
+Color lightBlue   = {100, 180, 255, 180};  // Electric blue (legal move)
+Color darkBlue    = {70, 140, 210, 180};   // Darker electric blue (legal move)
+Color lightRed    = {255, 100, 100, 200};  // Bright coral (check)
+Color darkRed     = {200, 60, 60, 200};    // Deep coral (check)
 
-Board::Board() {
-
-}
+Board::Board() = default;
 
 
 void Board::draw() {

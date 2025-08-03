@@ -1,6 +1,9 @@
 #include "piece.h"
 #include "board.h"
 #include "raylib.h"
+#include "pawnpiece.h"
+#include "kingpiece.h"
+#include "rookpiece.h"
 #include <iostream>
 
 struct Piece::Texture2DImpl {
@@ -13,24 +16,24 @@ Piece::Piece(int x, int y, char side, Board* board)
     textureImpl = new Texture2DImpl;
 
     std::string texturePath = "./assets/" + getTextureName();
-    std::cout << "Loading texture: " << texturePath << std::endl;
+    // std::cout << "Loading texture: " << texturePath << std::endl;
 
     textureImpl->texture = LoadTexture(texturePath.c_str());
 
     // Check if texture loaded successfully
     if (textureImpl->texture.id == 0) {
-        std::cout << "Failed to load texture: " << texturePath << std::endl;
+        // std::cout << "Failed to load texture: " << texturePath << std::endl;
         // Fall back to debug texture
         std::string fallbackPath = std::string("./assets/") + ((side == 'W') ? "WDEBUG.png" : "BDEBUG.png");
-        std::cout << "Trying fallback texture: " << fallbackPath << std::endl;
+        // std::cout << "Trying fallback texture: " << fallbackPath << std::endl;
         textureImpl->texture = LoadTexture(fallbackPath.c_str());
     }
 
     if (textureImpl->texture.id != 0) {
         SetTextureFilter(textureImpl->texture, TEXTURE_FILTER_BILINEAR);
-        std::cout << "Texture loaded successfully!" << std::endl;
+        // std::cout << "Texture loaded successfully!" << std::endl;
     } else {
-        std::cout << "ERROR: Failed to load any texture!" << std::endl;
+        // std::cout << "ERROR: Failed to load any texture!" << std::endl;
     }
 }
 
@@ -111,24 +114,30 @@ void Piece::handleDrag(int tileSize) {
                 // === Castling check ===
                 bool didCastle = false;
                 if (texName.find("KING") != std::string::npos && abs(newX - x) == 2 && y == newY) {
-                    // Kingside castling
+                    // Kingside castling (king moves right)
                     if (newX > x) {
                         int rookX = 7;
                         Piece* rook = boardRef->squares[y][rookX];
                         if (rook) {
                             boardRef->squares[y][rookX] = nullptr;
-                            boardRef->squares[y][x + 1] = rook;
-                            rook->x = x + 1;
+                            boardRef->placePiece(rook, x + 1, y); // Place rook next to king's original position
+                            // Mark rook as moved
+                            if (auto* rookPiece = dynamic_cast<RookPiece*>(rook)) {
+                                rookPiece->hasMoved = true;
+                            }
                         }
                     }
-                    // Queenside castling
+                    // Queenside castling (king moves left)
                     else if (newX < x) {
                         int rookX = 0;
                         Piece* rook = boardRef->squares[y][rookX];
                         if (rook) {
                             boardRef->squares[y][rookX] = nullptr;
-                            boardRef->squares[y][x - 1] = rook;
-                            rook->x = x - 1;
+                            boardRef->placePiece(rook, x - 1, y); // Place rook next to king's original position
+                            // Mark rook as moved
+                            if (auto* rookPiece = dynamic_cast<RookPiece*>(rook)) {
+                                rookPiece->hasMoved = true;
+                            }
                         }
                     }
                     didCastle = true;
@@ -141,6 +150,15 @@ void Piece::handleDrag(int tileSize) {
                 x = newX;
                 y = newY;
                 if (boardRef) boardRef->squares[y][x] = this;
+
+                // Mark pieces as moved (for castling and pawn double-move)
+                if (auto* pawn = dynamic_cast<PawnPiece*>(this)) {
+                    pawn->hasMoved = true;
+                } else if (auto* king = dynamic_cast<KingPiece*>(this)) {
+                    king->hasMoved = true;
+                } else if (auto* rook = dynamic_cast<RookPiece*>(this)) {
+                    rook->hasMoved = true;
+                }
 
                 // En passant target
                 if (boardRef) {
@@ -179,24 +197,24 @@ void Piece::loadTexture(const std::string& textureName) {
     if (textureImpl) {
         UnloadTexture(textureImpl->texture);
         std::string texturePath = "./assets/" + textureName;
-        std::cout << "Loading texture: " << texturePath << std::endl;
+        // std::cout << "Loading texture: " << texturePath << std::endl;
 
         textureImpl->texture = LoadTexture(texturePath.c_str());
 
         // Check if texture loaded successfully
         if (textureImpl->texture.id == 0) {
-            std::cout << "Failed to load texture: " << texturePath << std::endl;
+            // std::cout << "Failed to load texture: " << texturePath << std::endl;
             // Fall back to debug texture
             std::string fallbackPath = std::string("./assets/") + ((side == 'W') ? "WDEBUG.png" : "BDEBUG.png");
-            std::cout << "Trying fallback texture: " << fallbackPath << std::endl;
+            // std::cout << "Trying fallback texture: " << fallbackPath << std::endl;
             textureImpl->texture = LoadTexture(fallbackPath.c_str());
         }
 
         if (textureImpl->texture.id != 0) {
             SetTextureFilter(textureImpl->texture, TEXTURE_FILTER_BILINEAR);
-            std::cout << "Texture loaded successfully!" << std::endl;
+            // std::cout << "Texture loaded successfully!" << std::endl;
         } else {
-            std::cout << "ERROR: Failed to load any texture!" << std::endl;
+            // std::cout << "ERROR: Failed to load any texture!" << std::endl;
         }
     }
 }
